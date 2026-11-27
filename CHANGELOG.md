@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix file watcher search matching the section headers.
+
 ## v0.7.0 - November 12th, 2026
 
 - Export `GROVE_WORKSPACE_NAME` into the shell pane.

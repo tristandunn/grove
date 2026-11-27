@@ -17,8 +17,9 @@ error() {
 
 # Build a list of changed files with colored add/remove stats for the file
 # watcher. Combines unstaged changes, staged changes, and untracked files into
-# one output. Each line ends with a tab-separated filename that fzf uses as a
-# key for staging, unstaging, and previewing.
+# one output. File lines are tab-separated: display, filename, and section, which
+# fzf uses as keys for staging, unstaging, and previewing. Section headers put
+# their text in a fourth field, so fzf can show it without searching it.
 diff_status() {
   # Collect numstat and short status into one stream, separated by ASCII file
   # separator characters (\034) so they never conflict with filenames. The -z
@@ -58,7 +59,7 @@ diff_status() {
       for (i = 1; i <= u; i++) { fn = substr(unstaged[i],4); if (length(fn) > max_len) max_len = length(fn) }
       for (i = 1; i <= s; i++) { fn = substr(staged[i],4);   if (length(fn) > max_len) max_len = length(fn) }
 
-      if (u > 0) printf "\033[1;2mUnstaged\033[0m\t\n"
+      if (u > 0) printf "\t\t\t\033[1;2mUnstaged\033[0m\n"
       for (i = 1; i <= u; i++) {
         st = substr(unstaged[i],1,2); fn = substr(unstaged[i],4)
         stat = ""
@@ -68,7 +69,7 @@ diff_status() {
         if (stat != "") line = line "  " stat
         print line "\t" fn "\tunstaged"
       }
-      if (s > 0) printf "\033[1;2mStaged\033[0m\t\n"
+      if (s > 0) printf "\t\t\t\033[1;2mStaged\033[0m\n"
       for (i = 1; i <= s; i++) {
         st = substr(staged[i],1,2); fn = substr(staged[i],4)
         stat = ""
@@ -192,7 +193,9 @@ cmd_file_watch() {
       --ansi \
       --info=hidden \
       --delimiter=$'\t' \
-      --with-nth=1 \
+      --with-nth=1,4 \
+      --nth=1 \
+      --tabstop=1 \
       --footer=$'Enter: View  Ctrl-a: Stage  Ctrl-u: Unstage' \
       --bind "change:reload:grove file-watch --status" \
       --bind "load:reload:sleep 2 && grove file-watch --status" \

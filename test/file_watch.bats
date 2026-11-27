@@ -39,9 +39,8 @@ display() {
   run_grove file-watch --status
 
   assert_success
-  assert_equal "${lines[0]}" "${ESC}[1;2mUnstaged${ESC}[0m"$'\t'
-  assert_equal "$(printf '%s\n' "${lines[0]}" | awk -F'\t' '{print NF ":" $2}')" "2:"
-  assert_equal "$(printf '%s\n' "${output}" | grep -c $'\t''$')" 2
+  assert_equal "${lines[0]}" $'\t\t\t'"${ESC}[1;2mUnstaged${ESC}[0m"
+  assert_equal "$(printf '%s\n' "${lines[0]}" | awk -F'\t' '{print NF ":" $1 $2 $3}')" "4:"
 }
 
 @test "file-watch --status: only the sections that have files get a header" {
@@ -51,7 +50,7 @@ display() {
   run_grove file-watch --status
 
   refute_output --partial "Unstaged"
-  assert_output --partial "${ESC}[1;2mStaged${ESC}[0m"$'\t'
+  assert_output --partial $'\t\t\t'"${ESC}[1;2mStaged${ESC}[0m"
 }
 
 @test "file-watch --status: data rows have the display text, filename and section" {
@@ -71,8 +70,8 @@ display() {
 
   run_grove file-watch --status
 
-  assert_equal "$(printf '%s\n' "${lines[0]}" | strip_ansi)" "Unstaged"$'\t'
-  assert_equal "$(printf '%s\n' "${lines[2]}" | strip_ansi)" "Staged"$'\t'
+  assert_equal "$(printf '%s\n' "${lines[0]}" | strip_ansi)" $'\t\t\t'"Unstaged"
+  assert_equal "$(printf '%s\n' "${lines[2]}" | strip_ansi)" $'\t\t\t'"Staged"
 }
 
 # --- Unstaged ------------------------------------------------------------------
@@ -472,7 +471,9 @@ run_watch() {
   assert_fzf_arg "--ansi"
   assert_fzf_arg "--info=hidden"
   assert_fzf_arg $'--delimiter=\t'
-  assert_fzf_arg "--with-nth=1"
+  assert_fzf_arg "--with-nth=1,4"
+  assert_fzf_arg "--nth=1"
+  assert_fzf_arg "--tabstop=1"
   assert_fzf_arg "--footer=Enter: View  Ctrl-a: Stage  Ctrl-u: Unstage"
 }
 
